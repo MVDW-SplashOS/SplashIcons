@@ -18,7 +18,10 @@ support [the original project](https://github.com/vinceliuice/WhiteSur-icon-them
   `--alternative` and `--kde-plasma` are gone.
 - Icons the theme does not have come from Adwaita.
 
-SplashOS apps keep their own icons (`com.splashos.*`, installed by the apps).
+The icons of the SplashOS apps (`com.splashos.*`) are drawn for this theme; the
+ones the apps install themselves are for other themes. `Clock-face` and
+`Calendar-face` are the icons without hands and date, which SplashShell draws.
+The Clock app needs the same `Clock-face` in its `data`.
 
 ## Install
 
