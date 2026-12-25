@@ -1,50 +1,48 @@
-<img src="logo.png" alt="Logo" align="right" /> WhiteSur Icon Theme
+<img src="logo.png" alt="SplashOS" align="right" width="128" /> SplashIcons
 ======
 
-MacOS Big Sur like icon theme for linux desktops
+The icon theme of SplashOS. It is a fork of the
+[WhiteSur icon theme](https://github.com/vinceliuice/WhiteSur-icon-theme) by
+Vince Liuice, who drew almost all of these icons. If you like them, please
+support [the original project](https://github.com/vinceliuice/WhiteSur-icon-theme#donate).
 
-### Donate
+![Preview](preview.png)
 
-If you like my project, you can buy me a coffee:
+## What is different from WhiteSur
 
-<span class="paypal"><a href="https://www.paypal.me/vinceliuice" title="Donate to this project using Paypal"><img src="https://www.paypalobjects.com/webstatic/mktg/Logo/pp-logo-100px.png" alt="PayPal donate button" /></a></span>
+- The theme is named `SplashIcons` (`SplashIcons-light`, `SplashIcons-dark`).
+- The SplashOS logo replaces the Apple logo (`start-here`), and there is a
+  `distributor-logo-splashos` icon.
+- WhiteSur's "alternative" icons are always used, in place of the ones that
+  imitate the macOS apps (Finder, App Store, ...). The options
+  `--alternative` and `--kde-plasma` are gone.
+- Icons the theme does not have come from Adwaita.
 
-## Install tips
+SplashOS apps keep their own icons (`com.splashos.*`, installed by the apps).
 
-Usage:  `./install.sh`  **[OPTIONS...]**
+## Install
 
-|  OPTIONS:           | |
-|:--------------------|:-------------|
-|-d, --dest           | Specify theme destination directory (Default: $HOME/.local/share/icons)|
-|-n, --name           | Specify theme name (Default: WhiteSur)|
-|-t, --theme          | Specify theme color variant(s) [default/purple/pink/red/orange/yellow/green/grey/all] (Default: blue)|
-|-a, --alternative    | Install alternative icons (redesigned MacOS default icons)|
-|-b, --bold           | Install bold panel icons version|
-| -p, --kde-plasma    | Replace Apple logo with KDE Plasma logo|
-|-r,--remove,-u,--uninstall | Uninstall (remove) icon themes|
-|-h, --help           | Show this help|
+```
+./install.sh                          # ~/.local/share/icons
+sudo ./install.sh                     # /usr/share/icons
+gsettings set org.gnome.desktop.interface icon-theme SplashIcons
+```
 
-> **Note for snaps:** To use these icons with snaps, the best way is to make a copy of the application's .desktop located in `/var/lib/snapd/desktop/applications/name-of-the-snap-application.desktop` into `$HOME/.local/share/applications/`. Then use any text editor and change the "Icon=" to "Icon=name-of-the-icon.svg"
+`./install.sh --help` shows the options, such as other folder colors and
+bolder panel icons.
 
-> For more information, run: `./install.sh --help`
+On SplashOS it is the package `splash_icons`: the build script is in
+[BuildScripts](https://github.com/MVDW-SplashOS/BuildScripts). For a new
+release, change `VERSION` and push; the GitHub Action publishes the tarball.
 
-![alt](alt-version.png?raw=true)
+## Taking over changes from WhiteSur
 
-![bold](bold-size.png?raw=true)
+```
+git remote add upstream https://github.com/vinceliuice/WhiteSur-icon-theme.git
+git fetch upstream && git merge upstream/master
+```
 
-> Bold version suggested use in `High resolution display` like 4k display with 200% scale!
+## License
 
-## Requirement
-You can use this with:
-
-### GTK theme
-
-WhiteSur-gtk-theme: https://github.com/vinceliuice/WhiteSur-gtk-theme
-
-### KDE theme
-
-WhiteSur-kde: https://github.com/vinceliuice/WhiteSur-kde
-
-## Preview
-![1](preview.png)
-![2](preview01.png)
+GPL-3.0, as WhiteSur; see [COPYING](COPYING) and [AUTHORS](AUTHORS). Names and
+logos of other products in the icons belong to their owners.

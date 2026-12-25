@@ -14,7 +14,7 @@ fi
 
 SRC_DIR="$(cd "$(dirname "$0")" && pwd)"
 
-THEME_NAME=WhiteSur
+THEME_NAME=SplashIcons
 COLOR_VARIANTS=('' '-light' '-dark')
 THEME_VARIANTS=('' '-purple' '-pink' '-red' '-orange' '-yellow' '-green' '-grey' '-nord')
 
@@ -29,9 +29,7 @@ cat << EOF
     -d, --dest DIR          Specify destination directory (Default: $DEST_DIR)
     -n, --name NAME         Specify theme name (Default: $THEME_NAME)
     -t, --theme VARIANT     Specify theme color variant(s) [default|purple|pink|red|orange|yellow|green|grey|nord|all] (Default: blue)
-    -a, --alternative       Install alternative icons for software center and file-manager
     -b, --bold              Install bolder panel icons version (1.5px size)
-    -p, --kde-plasma        Replaces Apple logo with KDE Plasma logo.
 
     -r, --remove,
     -u, --uninstall         Uninstall (remove) icon themes
@@ -57,7 +55,7 @@ install() {
   cp -r "${SRC_DIR}"/src/index.theme                                                         "${THEME_DIR}"
 
   #cd "${THEME_DIR}"
-  sed -i "s/WhiteSur/${name}${theme}${color}/g" "${THEME_DIR}"/index.theme
+  sed -i "s/SplashIcons/${name}${theme}${color}/g" "${THEME_DIR}"/index.theme
 
   if [[ ${color} == '' ]]; then
     mkdir -p                                                                                 "${THEME_DIR}"/status
@@ -76,13 +74,8 @@ install() {
       cp -r "${SRC_DIR}"/src/status/symbolic-budgie/*.svg                                    "${THEME_DIR}"/status/symbolic
     fi
 
-    if [[ ${alternative:-} == 'true' ]]; then
-      cp -r "${SRC_DIR}"/alternative/*                                                       "${THEME_DIR}"
-    fi
-
-    if [[ ${plasma:-} == 'true' ]]; then
-      cp -r "${SRC_DIR}"/plasma/*                                                            "${THEME_DIR}"
-    fi
+    # SplashIcons always uses these: the originals imitate the macOS apps
+    cp -r "${SRC_DIR}"/alternative/*                                                         "${THEME_DIR}"
 
     if [[ ${theme} != '' ]]; then
       cp -r "${SRC_DIR}"/colors/color${theme}/*.svg                                          "${THEME_DIR}"/places/scalable
@@ -138,14 +131,8 @@ install() {
       cp -r "${SRC_DIR}"/bold/status/symbolic/*.svg                                          "${THEME_DIR}"/status/symbolic
     fi
 
-    if [[ ${alternative:-} == 'true' ]]; then
-      cp -r "${SRC_DIR}"/alternative/apps/symbolic/*.svg                                     "${THEME_DIR}"/apps/symbolic
-      cp -r "${SRC_DIR}"/alternative/places/scalable/*.svg                                   "${THEME_DIR}"/places/scalable
-    fi
-
-    if [[ ${plasma:-} == 'true' ]]; then
-      cp -r "${SRC_DIR}"/plasma/*                                                            "${THEME_DIR}"
-    fi
+    cp -r "${SRC_DIR}"/alternative/apps/symbolic/*.svg                                       "${THEME_DIR}"/apps/symbolic
+    cp -r "${SRC_DIR}"/alternative/places/scalable/*.svg                                     "${THEME_DIR}"/places/scalable
 
     if [[ ${theme} != '' ]]; then
       cp -r "${SRC_DIR}"/colors/color${theme}/*.svg                                          "${THEME_DIR}"/places/scalable
@@ -208,7 +195,12 @@ install() {
     ln -sf status status@2x
   )
 
-  gtk-update-icon-cache "${THEME_DIR}"
+  # GTK 4 has it under its own name; without a cache the theme still works
+  if command -v gtk-update-icon-cache > /dev/null; then
+    gtk-update-icon-cache -qtf "${THEME_DIR}" || true
+  elif command -v gtk4-update-icon-cache > /dev/null; then
+    gtk4-update-icon-cache -qtf "${THEME_DIR}" || true
+  fi
 }
 
 uninstall() {
@@ -235,19 +227,9 @@ while [[ "$#" -gt 0 ]]; do
       name="${2}"
       shift 2
       ;;
-    -a|--alternative)
-      alternative='true'
-      echo "Installing 'alternative' version..."
-      shift
-      ;;
     -b|--bold)
       bold='true'
       echo "Installing 'bold' version..."
-      shift
-      ;;
-    -p|--kde-plasma)
-      plasma='true'
-      echo "Replacing Apple logo with KDE Plasma logo..."
       shift
       ;;
     -r|--remove|-u|--uninstall)

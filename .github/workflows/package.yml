@@ -1,0 +1,52 @@
+# Packages splash_icons for SplashBuilder: checks that the theme installs
+# without broken links, and publishes the sources as a pre-release
+# (v<VERSION>). SourceStream fetches that through upstream-sources.yml and
+# adds the build script from BuildScripts.
+name: package splash_icons
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the sources
+        uses: actions/checkout@v4
+
+      - name: Verification install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gtk-update-icon-cache
+          ./install.sh -d "$PWD/verify"
+          for theme in SplashIcons SplashIcons-light SplashIcons-dark; do
+            test -s "verify/$theme/index.theme"
+            test -s "verify/$theme/icon-theme.cache"
+          done
+          rm -rf verify
+
+      - name: Assemble the source package tarball
+        id: package
+        run: |
+          ver="$(tr -d ' \n' < VERSION)"
+          pkg="splash_icons-$ver"
+          mkdir -p "stage/$pkg"
+          cp -a AUTHORS COPYING README.md VERSION install.sh src links alternative bold colors "stage/$pkg/"
+          tar --owner=0 --group=0 --numeric-owner -cJf "$pkg.tar.xz" -C stage "$pkg"
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "tarball=$pkg.tar.xz" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ steps.package.outputs.version }}"
+          name: "splash_icons ${{ steps.package.outputs.version }}"
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: ${{ steps.package.outputs.tarball }}
